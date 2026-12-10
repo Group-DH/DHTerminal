@@ -52,7 +52,10 @@
     <select class="bar-lang" [value]="state.settings().language" (change)="state.saveSettings({ language: $any($event.target).value })" [attr.aria-label]="'bar.language' | t" [title]="'bar.language' | t">
       <option value="nl" [selected]="state.settings().language === 'nl'">NL</option>
       <option value="en" [selected]="state.settings().language === 'en'">EN</option>
+      <option value="fr" [selected]="state.settings().language === 'fr'">FR</option>
+      <option value="de" [selected]="state.settings().language === 'de'">DE</option>
     </select>
+    <app-icarus-button [label]="'bar.icarus' | t" (summon)="summonIcarus($event)"></app-icarus-button>
     <button class="bar-btn" (click)="state.toggleTheme()" [title]="(state.dark() ? 'bar.lightMode' : 'bar.darkMode') | t" [attr.aria-label]="(state.dark() ? 'bar.lightMode' : 'bar.darkMode') | t"><app-icon [name]="state.dark() ? 'sun' : 'moon'"></app-icon></button>
   </div>
   @if (!state.fullscreen()) {<app-window-dots [minimizeLabel]="'bar.minimize' | t" [closeLabel]="'bar.close' | t" (minimize)="minimizeWindow()" (close)="closeWindow()"></app-window-dots>}

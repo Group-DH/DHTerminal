@@ -34,6 +34,7 @@ export const bridge = {
   closeWindow: () => api.send('window:close'),
   toggleFullscreen: () => api.send('window:fullscreen'),
   minimizeWindow: () => api.send('window:minimize'),
+  summonIcarus: (x: number, y: number): Promise<string> => api.invoke('icarus:summon', x, y),
   requestCloseWindow: () => api.send('window:request-close'),
   lockStatus: (): Promise<LockStatus> => api.invoke('lock:status'),
   setupPin: (pin: string): Promise<UnlockResult> => api.invoke('lock:setup', pin),

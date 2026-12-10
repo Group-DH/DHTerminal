@@ -29,7 +29,7 @@ export function sanitize(raw: any): Settings {
   s.scrollback = Math.min(200000, Math.max(0, Math.round(Number(s.scrollback) || 0)));
   if (!['bar', 'block', 'underline'].includes(s.cursorStyle)) s.cursorStyle = DEFAULT_SETTINGS.cursorStyle;
   if (!['system', 'dark', 'light'].includes(s.theme)) s.theme = DEFAULT_SETTINGS.theme;
-  if (!['nl', 'en'].includes(raw.language)) s.language = systemLanguage();
+  if (!['nl', 'en', 'fr', 'de'].includes(raw.language)) s.language = systemLanguage();
   if (!['graceful', 'always', 'never'].includes(s.closeOnExit)) s.closeOnExit = DEFAULT_SETTINGS.closeOnExit;
   if (typeof s.profileOverrides !== 'object' || Array.isArray(s.profileOverrides)) s.profileOverrides = {};
   s.customProfiles = s.customProfiles.filter(p => p && typeof p.id === 'string' && typeof p.commandline === 'string').map(p => ({ ...p, source: 'custom' as const }));
@@ -38,7 +38,7 @@ export function sanitize(raw: any): Settings {
 }
 
 function systemLanguage(): Settings['language'] {
-  try { return /^nl/i.test(app.getPreferredSystemLanguages()[0] ?? app.getLocale()) ? 'nl' : 'en'; } catch { return 'en'; }
+  try { const code = (app.getPreferredSystemLanguages()[0] ?? app.getLocale()).slice(0, 2).toLowerCase(); return code === 'nl' || code === 'fr' || code === 'de' ? code : 'en'; } catch { return 'en'; }
 }
 
 export function getSettings(): Settings {

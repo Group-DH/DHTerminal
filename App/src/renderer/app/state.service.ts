@@ -7,7 +7,7 @@
 import { Injectable, Injector, NgZone, afterNextRender, computed, inject, signal } from '@angular/core';
 import { mergeProfiles } from '../../shared/profiles';
 import { BUILTIN_SCHEMES, isLightColor } from '../../shared/schemes';
-import { AppInfo, ColorScheme, DEFAULT_SETTINGS, Profile, Settings } from '../../shared/types';
+import { AppInfo, ColorScheme, DEFAULT_SETTINGS, Language, Profile, Settings } from '../../shared/types';
 import { bridge } from './bridge';
 import { t } from './i18n';
 import { LockService } from './lock.service';
@@ -454,7 +454,7 @@ export class StateService {
       { id: 'lock', group: 'App', label: t('cmd.lock'), icon: 'lock', run: () => this.lock.lock() },
       { id: 'change-pin', group: 'App', label: t('cmd.changePin'), icon: 'key', run: () => this.lock.beginChange() },
       { id: 'theme', group: 'App', label: t('cmd.theme'), icon: this.dark() ? 'sun' : 'moon', run: () => this.toggleTheme() },
-      { id: 'language', group: 'App', label: t('cmd.language'), icon: 'globe', run: () => this.saveSettings({ language: this.settings().language === 'nl' ? 'en' : 'nl' }) },
+      ...(([['en', 'English'], ['nl', 'Nederlands'], ['fr', 'Français'], ['de', 'Deutsch']] as [Language, string][]).filter(([code]) => code !== this.settings().language).map(([code, name]) => ({ id: 'language-' + code, group: 'App', label: t('cmd.language', { name }), icon: 'globe', run: () => this.saveSettings({ language: code }) }))),
       { id: 'about', group: 'App', label: t('cmd.about'), icon: 'help', run: () => this.toggleOverlay('about') },
     );
     for (const sc of this.schemes()) list.push({ id: 'scheme:' + sc.name, group: 'Color scheme', label: t('cmd.scheme', { name: sc.name }), icon: 'swatch', run: () => this.saveSettings({ colorScheme: sc.name }) });

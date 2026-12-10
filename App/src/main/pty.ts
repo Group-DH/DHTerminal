@@ -11,6 +11,7 @@ import { delimiter, extname, isAbsolute, join } from 'node:path';
 import type { IPty } from 'node-pty';
 import { expandEnv, splitCommandline } from '../shared/profiles';
 import { SpawnRequest } from '../shared/types';
+import * as activity from './activity';
 
 function loadNodePty(): typeof import('node-pty') {
   const resolved = require.resolve('node-pty');
@@ -70,11 +71,13 @@ export function spawn(wc: WebContents, req: SpawnRequest): { id: number; pid: nu
   const session: Session = { proc, wc, out: '', timer: null };
   sessions.set(id, session);
   proc.onData(data => {
+    activity.output(id, data);
     session.out += data;
     if (!session.timer) session.timer = setTimeout(() => flush(id), 4);
   });
   proc.onExit(({ exitCode }) => {
     flush(id);
+    activity.end(id);
     sessions.delete(id);
     if (!wc.isDestroyed()) wc.send('pty:exit', { id, code: exitCode });
   });
@@ -91,7 +94,12 @@ function flush(id: number) {
   if (!s.wc.isDestroyed()) s.wc.send('pty:data', { id, data });
 }
 
-export function write(id: number, data: string) { sessions.get(id)?.proc.write(data); }
+export function write(id: number, data: string) {
+  const s = sessions.get(id);
+  if (!s) return;
+  activity.input(id, data);
+  s.proc.write(data);
+}
 
 export function resize(id: number, cols: number, rows: number) {
   const s = sessions.get(id);
@@ -103,6 +111,7 @@ export function kill(id: number) {
   const s = sessions.get(id);
   if (!s) return;
   sessions.delete(id);
+  activity.end(id);
   if (s.timer) clearTimeout(s.timer);
   try { s.proc.kill(); } catch {}
 }

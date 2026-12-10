@@ -127,6 +127,8 @@
             <select class="select" (change)="set('language', $any($event.target).value)">
               <option value="nl" [selected]="s().language === 'nl'">Nederlands</option>
               <option value="en" [selected]="s().language === 'en'">English</option>
+              <option value="fr" [selected]="s().language === 'fr'">Français</option>
+              <option value="de" [selected]="s().language === 'de'">Deutsch</option>
             </select>
           </label>
           <label class="row">

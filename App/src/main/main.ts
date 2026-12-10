@@ -15,9 +15,12 @@ import { changePin, idleFor, isUnlocked, lockApp, lockStatus, markActivity, setu
 import { getSettings, saveSettings, settingsPath, watchSettings } from './settings';
 import { readGroupTheme, watchGroupTheme, writeGroupTheme } from './group-theme';
 import { AppInfo, Settings, SpawnRequest } from '../shared/types';
+import { guardLaunch, testUserData, trustIpc } from './security';
+import { summonIcarus } from './icarus';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'dhterminal', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
-if (process.env['DHTERMINAL_USER_DATA']) app.setPath('userData', process.env['DHTERMINAL_USER_DATA']);
+guardLaunch();
+testUserData('DHTERMINAL_USER_DATA');
 app.setAppUserModelId('com.eliasdehondt.dhterminal');
 
 const RENDERER = join(__dirname, '..', '..', 'renderer', 'browser');
@@ -86,6 +89,8 @@ const winOf = (e: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) => Browse
 const ICON_TYPES: Record<string, string> = { '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.bmp': 'image/bmp' };
 
 function registerIpc() {
+  trustIpc('dhterminal://app/');
+  ipcMain.handle('icarus:summon', (e, x: number, y: number) => summonIcarus(BrowserWindow.fromWebContents(e.sender), Number(x), Number(y)));
   ipcMain.handle('app:info', e => {
     const args = launch.get(e.sender.id) ?? { cwd: null, profile: null };
     const info: AppInfo = { version: app.getVersion(), platform: process.platform, osBuild: Number(release().split('.')[2]) || 0, initialCwd: args.cwd, initialProfile: args.profile, settingsPath: settingsPath() };

@@ -17,11 +17,12 @@ import { PaneComponent } from './pane.component';
 import { SettingsComponent } from './settings.component';
 import { Command, StateService, Tab } from './state.service';
 import { WindowDotsComponent } from './window-dots.component';
+import { IcarusButtonComponent } from './icarus-button.component';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, IconComponent, ProfileIconComponent, PaneComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent],
+  imports: [FormsModule, IconComponent, ProfileIconComponent, PaneComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent, IcarusButtonComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   host: { '[class.dark]': 'state.dark()', '[class.light]': '!state.dark()', '[class.mica]': 'state.mica()', '[class.fullscreen]': 'state.fullscreen()', '[style.--active-bg]': 'state.activeBackground()' },
@@ -70,6 +71,7 @@ export class AppComponent {
 
 
   minimizeWindow() { bridge.minimizeWindow(); }
+  summonIcarus(e: { x: number; y: number; done: (result: string) => void }) { bridge.summonIcarus(e.x, e.y).then(r => e.done(r), () => e.done('failed')); }
   closeWindow() { bridge.requestCloseWindow(); }
   tabMouseDown(ev: MouseEvent, tab: Tab) {
     if (ev.button === 1) { ev.preventDefault(); this.state.closeTab(tab.id); }

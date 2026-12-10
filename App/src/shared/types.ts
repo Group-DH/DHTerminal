@@ -8,7 +8,7 @@
 export type ProfileSource = 'builtin' | 'wsl' | 'git' | 'vs' | 'msys' | 'ssh' | 'fragment' | 'windows-terminal' | 'custom';
 export type CursorStyle = 'bar' | 'block' | 'underline';
 export type AppTheme = 'system' | 'dark' | 'light';
-export type Language = 'nl' | 'en';
+export type Language = 'nl' | 'en' | 'fr' | 'de';
 
 export interface Profile {
   id: string;

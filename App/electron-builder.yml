@@ -11,6 +11,13 @@ files:
   - package.json
 npmRebuild: false
 asar: true
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
 asarUnpack:
   - node_modules/node-pty/**/*
 win:
