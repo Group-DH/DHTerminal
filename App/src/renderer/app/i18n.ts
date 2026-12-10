@@ -30,6 +30,8 @@ const en = {
   'bar.language': 'Language',
   'bar.lightMode': 'Light mode',
   'bar.darkMode': 'Dark mode',
+  'bar.minimize': 'Minimize',
+  'bar.close': 'Close',
 
   'menu.palette': 'Command palette',
   'menu.rename': 'Rename tab',
@@ -260,6 +262,8 @@ const nl: Record<TextKey, string> = {
   'bar.language': 'Taal',
   'bar.lightMode': 'Lichte modus',
   'bar.darkMode': 'Donkere modus',
+  'bar.minimize': 'Minimaliseren',
+  'bar.close': 'Sluiten',
 
   'menu.palette': 'Opdrachtenpalet',
   'menu.rename': 'Tabblad hernoemen',

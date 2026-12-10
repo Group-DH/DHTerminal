@@ -55,6 +55,7 @@
     </select>
     <button class="bar-btn" (click)="state.toggleTheme()" [title]="(state.dark() ? 'bar.lightMode' : 'bar.darkMode') | t" [attr.aria-label]="(state.dark() ? 'bar.lightMode' : 'bar.darkMode') | t"><app-icon [name]="state.dark() ? 'sun' : 'moon'"></app-icon></button>
   </div>
+  @if (!state.fullscreen()) {<app-window-dots [minimizeLabel]="'bar.minimize' | t" [closeLabel]="'bar.close' | t" (minimize)="minimizeWindow()" (close)="closeWindow()"></app-window-dots>}
 </header>
 
 <main class="content">

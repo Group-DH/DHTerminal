@@ -16,11 +16,12 @@ import { LockService } from './lock.service';
 import { PaneComponent } from './pane.component';
 import { SettingsComponent } from './settings.component';
 import { Command, StateService, Tab } from './state.service';
+import { WindowDotsComponent } from './window-dots.component';
 
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, IconComponent, ProfileIconComponent, PaneComponent, SettingsComponent, LockScreenComponent, TPipe],
+  imports: [FormsModule, IconComponent, ProfileIconComponent, PaneComponent, SettingsComponent, LockScreenComponent, TPipe, WindowDotsComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
   host: { '[class.dark]': 'state.dark()', '[class.light]': '!state.dark()', '[class.mica]': 'state.mica()', '[class.fullscreen]': 'state.fullscreen()', '[style.--active-bg]': 'state.activeBackground()' },
@@ -53,7 +54,6 @@ export class AppComponent {
     this.state.init();
     this.lock.start();
     enableCustomSelects();
-    effect(() => bridge.setChrome(this.state.dark(), this.state.mica()));
     effect(() => { const lang = this.state.settings().language; language.set(lang); document.documentElement.lang = lang; });
     effect(() => { const root = document.documentElement; root.dataset['theme'] = this.state.dark() ? 'dark' : 'light'; root.classList.toggle('mica', this.state.mica()); });
     effect(() => {
@@ -69,6 +69,8 @@ export class AppComponent {
   }
 
 
+  minimizeWindow() { bridge.minimizeWindow(); }
+  closeWindow() { bridge.requestCloseWindow(); }
   tabMouseDown(ev: MouseEvent, tab: Tab) {
     if (ev.button === 1) { ev.preventDefault(); this.state.closeTab(tab.id); }
     else if (ev.button === 0) this.state.activateTab(tab.id);

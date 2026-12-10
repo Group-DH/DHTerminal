@@ -6,7 +6,9 @@
 
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { t, TextKey, TPipe } from './i18n';
+import { bridge } from './bridge';
 import { LockService } from './lock.service';
+import { WindowDotsComponent } from './window-dots.component';
 
 type Step = 'enter' | 'current' | 'new' | 'confirm';
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'enter'];
@@ -17,11 +19,13 @@ const PROMPT: Record<Step, TextKey> = { enter: 'lock.stepEnter', current: 'lock.
 @Component({
   selector: 'app-lock-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TPipe],
+  imports: [TPipe, WindowDotsComponent],
   templateUrl: './lock-screen.component.html',
   styleUrl: './lock-screen.component.css',
 })
 export class LockScreenComponent {
+  minimizeWindow() { bridge.minimizeWindow(); }
+  closeWindow() { bridge.requestCloseWindow(); }
   readonly lock = inject(LockService);
   private host = inject(ElementRef<HTMLElement>);
   readonly keys = KEYS;

@@ -7,7 +7,7 @@
 import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
 
 const INVOKE = ['app:info', 'profiles:detect', 'settings:get', 'settings:set', 'settings:open-file', 'icon:load', 'icon:pick', 'folder:pick', 'pty:spawn', 'clipboard:read', 'lock:status', 'lock:setup', 'lock:unlock', 'lock:verify', 'lock:change'];
-const SEND = ['pty:write', 'pty:resize', 'pty:kill', 'clipboard:write', 'link:open', 'window:new', 'window:close', 'window:fullscreen', 'window:chrome', 'lock:lock', 'lock:activity'];
+const SEND = ['pty:write', 'pty:resize', 'pty:kill', 'clipboard:write', 'link:open', 'window:new', 'window:close', 'window:request-close', 'window:minimize', 'window:fullscreen', 'lock:lock', 'lock:activity'];
 const EVENTS = ['pty:data', 'pty:exit', 'settings:changed', 'profiles:changed', 'theme:system', 'window:close-request', 'window:fullscreen', 'lock:changed'];
 
 contextBridge.exposeInMainWorld('dhterminal', {

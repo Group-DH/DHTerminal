@@ -34,3 +34,4 @@
 .lock-cancel { height: 30px; margin-top: 14px; padding: 0 12px; color: var(--lk-muted); font-size: 13px; }
 .shake { animation: shake 0.4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.lock-dots { position: absolute; top: 0; right: 0; height: 40px; }

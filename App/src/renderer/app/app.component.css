@@ -6,8 +6,7 @@
 
 :host { display: flex; flex-direction: column; height: 100vh; background: var(--chrome); color: var(--text); }
 
-.titlebar { flex: none; height: 40px; padding-right: 140px; -webkit-app-region: drag; user-select: none; }
-:host(.fullscreen) .titlebar { padding-right: 8px; }
+.titlebar { flex: none; height: 40px; -webkit-app-region: drag; user-select: none; }
 .titlebar { display: flex; align-items: stretch; }
 .brand { display: inline-flex; align-items: center; gap: 8px; flex: none; margin: 5px 4px 5px 6px; padding: 0 8px 0 6px; border: none; border-radius: 8px; background: none; -webkit-app-region: no-drag; transition: background 0.15s; }
 .brand:hover { background: var(--hover); }

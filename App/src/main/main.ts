@@ -13,6 +13,7 @@ import { detect } from './detect';
 import * as pty from './pty';
 import { changePin, idleFor, isUnlocked, lockApp, lockStatus, markActivity, setupPin, unlock, verify } from './lock';
 import { getSettings, saveSettings, settingsPath, watchSettings } from './settings';
+import { readGroupTheme, watchGroupTheme, writeGroupTheme } from './group-theme';
 import { AppInfo, Settings, SpawnRequest } from '../shared/types';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'dhterminal', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
@@ -37,7 +38,6 @@ function parseArgs(argv: string[], workingDirectory: string) {
 }
 
 const isDark = (s: Settings) => s.theme === 'dark' || (s.theme === 'system' && nativeTheme.shouldUseDarkColors);
-const chrome = (dark: boolean, mica: boolean) => ({ color: mica ? '#00000000' : dark ? '#060709' : '#eef1f5', symbolColor: dark ? '#edeff2' : '#0c0e11', height: 40 });
 
 function createWindow(args: { cwd: string | null; profile: string | null }) {
   const s = getSettings();
@@ -47,7 +47,7 @@ function createWindow(args: { cwd: string | null; profile: string | null }) {
     width: 1100, height: 680, minWidth: 460, minHeight: 280, show: false,
     backgroundColor: mica ? '#00000000' : dark ? '#060709' : '#eef1f5',
     ...(mica ? { backgroundMaterial: 'mica' as const } : {}),
-    titleBarStyle: 'hidden', titleBarOverlay: chrome(dark, mica), icon: ICON,
+    titleBarStyle: 'hidden', icon: ICON,
     webPreferences: { preload: join(__dirname, '..', 'preload', 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   const wc = win.webContents;
@@ -97,7 +97,7 @@ function registerIpc() {
     const before = getSettings();
     const saved = saveSettings(next);
     broadcast('settings:changed', saved);
-    if (before.theme !== saved.theme) applyTheme(saved);
+    if (before.theme !== saved.theme) { applyTheme(saved); writeGroupTheme(saved.theme); }
     if (before.importWindowsTerminal !== saved.importWindowsTerminal) detect(true, saved.importWindowsTerminal).then(() => broadcast('profiles:changed'));
     return saved;
   });
@@ -132,6 +132,8 @@ function registerIpc() {
   ipcMain.on('link:open', (_e, url: string) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); });
   ipcMain.on('window:new', (_e, profile?: string) => createWindow({ cwd: null, profile: typeof profile === 'string' ? profile : null }));
   ipcMain.on('window:close', e => { allowClose.add(e.sender.id); winOf(e)?.close(); });
+  ipcMain.on('window:request-close', e => winOf(e)?.close());
+  ipcMain.on('window:minimize', e => winOf(e)?.minimize());
   ipcMain.on('window:fullscreen', e => { const w = winOf(e); if (w) w.setFullScreen(!w.isFullScreen()); });
   const lockChanged = () => broadcast('lock:changed', isUnlocked());
   const opening = (r: { ok: boolean }) => { if (r.ok) lockChanged(); return r; };
@@ -145,10 +147,15 @@ function registerIpc() {
   setInterval(() => {
     if (isUnlocked() && idleFor() >= getSettings().autoLockMinutes * 60_000) { lockApp(); lockChanged(); }
   }, 15_000).unref();
-  ipcMain.on('window:chrome', (e, dark: boolean, mica: boolean) => { try { winOf(e)?.setTitleBarOverlay(chrome(dark, mica)); } catch {} });
 }
 
 function applyTheme(s: Settings) { nativeTheme.themeSource = s.theme; }
+
+function syncGroupTheme() {
+  const shared = readGroupTheme(), s = getSettings();
+  if (!shared) writeGroupTheme(s.theme);
+  else if (shared !== s.theme) saveSettings({ ...s, theme: shared });
+}
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -156,8 +163,16 @@ else {
   app.whenReady().then(() => {
     serveRenderer();
     registerIpc();
+    syncGroupTheme();
     applyTheme(getSettings());
-    watchSettings(s => { applyTheme(s); broadcast('settings:changed', s); });
+    watchSettings(s => { applyTheme(s); writeGroupTheme(s.theme); broadcast('settings:changed', s); });
+    watchGroupTheme(theme => {
+      const s = getSettings();
+      if (s.theme === theme) return;
+      const saved = saveSettings({ ...s, theme });
+      applyTheme(saved);
+      broadcast('settings:changed', saved);
+    });
     nativeTheme.on('updated', () => broadcast('theme:system', nativeTheme.shouldUseDarkColors));
     detect(false, getSettings().importWindowsTerminal).catch(() => {});
     createWindow(parseArgs(process.argv, process.cwd()));
