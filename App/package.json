@@ -1,7 +1,7 @@
 {
   "name": "dhterminal",
   "productName": "DHTerminal",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "DHTerminal, a modern tabbed terminal for Windows with every shell and WSL distro in one place, by Group DH.",
   "author": "Group DH",
   "license": "SEE LICENSE IN LICENSE.md",

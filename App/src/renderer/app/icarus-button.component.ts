@@ -13,12 +13,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, input, output, 
   template: `<button type="button" class="icarus-btn" [class.busy]="busy()" [attr.title]="label()" [attr.aria-label]="label()" [disabled]="busy()" (click)="click()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.6 20.2 7.3v9.4L12 21.4 3.8 16.7V7.3Z" /></svg></button>`,
   styles: [`
     :host { display: inline-flex; -webkit-app-region: no-drag; }
-    .icarus-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #4f94f0; cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
+    .icarus-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #4f94f0; cursor: var(--cursor-pointer, pointer); transition: background-color .15s ease, transform .15s ease; }
     .icarus-btn:hover { background: color-mix(in srgb, #4f94f0 14%, transparent); }
     .icarus-btn:active { transform: translateY(1px); }
     .icarus-btn:focus-visible { outline: 2px solid #4f94f0; outline-offset: 1px; }
-    .icarus-btn svg path { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-    .icarus-btn.busy { cursor: progress; }
+    .icarus-btn svg { pointer-events: none; }
+    .icarus-btn svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+    .icarus-btn.busy { cursor: var(--cursor-wait, progress); }
     .icarus-btn.busy svg { animation: icarus-pulse 1s ease-in-out infinite; }
     @keyframes icarus-pulse { 50% { opacity: .4; transform: scale(.86); } }
     @media (prefers-reduced-motion: reduce) { .icarus-btn.busy svg { animation: none; opacity: .6; } }
