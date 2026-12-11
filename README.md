@@ -6,15 +6,20 @@
 
 1. [📘Table of Contents](#📘table-of-contents)
 2. [🖖Introduction](#🖖introduction)
-3. [🔗Links](#🔗links)
+3. [💾Install](#💾install)
+4. [🔗Links](#🔗links)
 
 ---
 
 ## 🖖Introduction
 
-DHTerminal is a modern tabbed terminal for Windows by Group DH, in the style of the new Windows Terminal. It finds every shell on your PC by itself and puts them in one dropdown: Windows PowerShell, PowerShell 7, Command Prompt, every WSL distro (Ubuntu, Debian, Kali, openSUSE, Alpine, Arch, Fedora, ...), Git Bash, MSYS2, Cygwin, the Visual Studio developer shells and your SSH hosts.
+DHTerminal is a terminal with every shell and WSL distro, by Group DH.
 
-I kindly request your thorough examination and absorption of the comprehensive documentation incorporated within the confines of this repository. Your diligent review of the diverse materials provided herein will undoubtedly enhance your understanding of the intricacies and nuances associated with the contents therein.
+## 💾Install
+
+1. Go to the [latest release](https://github.com/Group-DH/DHTerminal/releases/latest).
+2. Download `DHTerminal-Setup-vX.Y.Z.exe` and run it.
+3. Done.
 
 Please also see following documents:
 - [LICENSE](LICENSE.md)
