@@ -14,6 +14,7 @@ import * as pty from './pty';
 import { changePin, idleFor, isUnlocked, lockApp, lockStatus, markActivity, setupPin, unlock, verify } from './lock';
 import { getSettings, saveSettings, settingsPath, watchSettings } from './settings';
 import { readGroupTheme, watchGroupTheme, writeGroupTheme } from './group-theme';
+import { readGroupLanguage, watchGroupLanguage, writeGroupLanguage } from './group-language';
 import { AppInfo, Settings, SpawnRequest } from '../shared/types';
 import { guardLaunch, testUserData, trustIpc } from './security';
 import { summonIcarus } from './icarus';
@@ -103,6 +104,7 @@ function registerIpc() {
     const saved = saveSettings(next);
     broadcast('settings:changed', saved);
     if (before.theme !== saved.theme) { applyTheme(saved); writeGroupTheme(saved.theme); }
+    if (before.language !== saved.language) writeGroupLanguage(saved.language);
     if (before.importWindowsTerminal !== saved.importWindowsTerminal) detect(true, saved.importWindowsTerminal).then(() => broadcast('profiles:changed'));
     return saved;
   });
@@ -162,6 +164,12 @@ function syncGroupTheme() {
   else if (shared !== s.theme) saveSettings({ ...s, theme: shared });
 }
 
+function syncGroupLanguage() {
+  const shared = readGroupLanguage(), s = getSettings();
+  if (!shared) writeGroupLanguage(s.language);
+  else if (shared !== s.language) saveSettings({ ...s, language: shared });
+}
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', (_e, argv, workingDirectory) => createWindow(parseArgs(argv, workingDirectory)));
@@ -169,14 +177,20 @@ else {
     serveRenderer();
     registerIpc();
     syncGroupTheme();
+    syncGroupLanguage();
     applyTheme(getSettings());
-    watchSettings(s => { applyTheme(s); writeGroupTheme(s.theme); broadcast('settings:changed', s); });
+    watchSettings(s => { applyTheme(s); writeGroupTheme(s.theme); writeGroupLanguage(s.language); broadcast('settings:changed', s); });
     watchGroupTheme(theme => {
       const s = getSettings();
       if (s.theme === theme) return;
       const saved = saveSettings({ ...s, theme });
       applyTheme(saved);
       broadcast('settings:changed', saved);
+    });
+    watchGroupLanguage(language => {
+      const s = getSettings();
+      if (s.language === language) return;
+      broadcast('settings:changed', saveSettings({ ...s, language }));
     });
     nativeTheme.on('updated', () => broadcast('theme:system', nativeTheme.shouldUseDarkColors));
     detect(false, getSettings().importWindowsTerminal).catch(() => {});
